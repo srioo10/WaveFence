@@ -66,3 +66,15 @@ def test_band_loss_weighs_vulnerable_bands():
 def test_denoiser_keeps_the_image_shape():
     out = PCSD(profile_dim=16, base_ch=8)(torch.rand(2, 3, 32, 32), torch.rand(2, 16))
     assert (out[0] if isinstance(out, tuple) else out).shape == (2, 3, 32, 32)
+
+
+def test_meanlip_retest_counts_correctly():
+    from experiments.e1_v3_meanlip import merge, pgd
+    rows = [{"robustness": i / 24, "mean_lip": 24 - i, "mean_lip_over_margin": (i * 7) % 24, "gradient_norm": i, "clean": i} for i in range(24)]
+    got = merge(rows, draws=200)
+    assert got["mean_lip"]["rho"] == -1 and got["mean_lip"]["passes"] and got["clean"]["passes"]
+    assert not got["gradient_norm"]["passes"]            # strong, but in the wrong direction
+    assert not got["mean_lip_over_margin"]["passes"]
+    net = torch.nn.Sequential(torch.nn.Flatten(), torch.nn.Linear(48, 3)); x, y = torch.rand(4, 3, 4, 4), torch.tensor([0, 1, 2, 0])
+    adv = pgd(net, x, y, 0.1); loss = torch.nn.functional.cross_entropy
+    assert (adv - x).abs().max() <= 0.1 + 1e-6 and loss(net(adv), y) > loss(net(x), y)
