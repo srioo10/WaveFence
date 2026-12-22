@@ -234,7 +234,7 @@ def run_scan(checkpoint_file, model_name):
 ### What do these metrics mean?
 - **GSE** measures how spread vs concentrated the gradient spectrum is. Lower GSE = the model is sensitive to a narrow frequency range = easier to attack.
 - **MeanLip** measures average Lipschitz constant across frequency bands. Lower = smoother = more robust to perturbations.
-- **MeanLip was validated** with Spearman ρ = −0.788 (p=0.035) against PGD-10 robustness across multiple architectures.
+- **MeanLip was tested** on 24 pretrained ImageNet models: its ranking matches the one PGD attacks give with Spearman ρ = −0.93 (95% interval −0.97 to −0.80).
 """
 
         # Generate plot
@@ -269,9 +269,9 @@ def build_app():
 
         **Upload a CIFAR-10 ResNet18 checkpoint → Get a spectral robustness report in ~30s.**
 
-        No adversarial attacks needed. RobuScan uses two validated diagnostic metrics:
+        No adversarial attacks needed. RobuScan uses two metrics, and grades on the second:
         - **GSE** (Gradient Spectral Entropy) — architectural fingerprint
-        - **MeanLip** (Mean Lipschitz Sensitivity) — primary robustness predictor (ρ=−0.788, p=0.035)
+        - **MeanLip** (Mean Lipschitz Sensitivity) — ranks models by robustness (ρ = −0.93 over 24 models)
 
         > Works with ResNet18 CIFAR-10 models (.pth checkpoints)
         """)
@@ -320,7 +320,7 @@ def build_app():
         | Grade B | MeanLip < 0.080 | Moderate robustness |
         | Grade F | MeanLip > 0.200 | Undefended |
 
-        *Validated across 7 ImageNette models — Spearman ρ=−0.788, p=0.035 vs PGD-10 accuracy*
+        *MeanLip was tested on 24 ImageNet models: Spearman ρ = −0.93 against accuracy kept under PGD. The grade borders come from three CIFAR-10 models.*
         """)
 
     return app

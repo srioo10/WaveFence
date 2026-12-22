@@ -19,6 +19,7 @@ test = ["pytest"]
 
 [project.scripts]
 robuscan = "robuscan.app:main"
+wavefence = "caat.score:main"
 
 [tool.setuptools]
 packages = ["caat", "pcsd", "robuscan", "experiments"]

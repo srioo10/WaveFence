@@ -14,7 +14,17 @@ Adversarial attacks hide tiny, carefully chosen noise in an image. Models differ
 
 All numbers come from the JSON files in `results/evaluation/`.
 
-**MeanLip ranks models without attacking them.** Across 7 ImageNette models (VGG16, ResNet18/50, DenseNet121, MobileNetV2, EfficientNet-B0, ViT-B/16), MeanLip had the strongest link to PGD robustness of all scores tried: Spearman rho = -0.79, p = 0.035 (`e1_v2_gse_sli.json`).
+**MeanLip ranks models without attacking them.** I scored 24 pretrained ImageNet models, from AlexNet to ViT, then attacked all of them. The ranking MeanLip gave before any attack matches the real one with Spearman rho = -0.93 (95% interval -0.97 to -0.80). The obvious cheap alternative, the size of the loss gradient, gets -0.60.
+
+![Two scatter plots over 24 models. MeanLip against accuracy kept under PGD falls in a tight curve, the plain gradient norm is scattered](figures/meanlip.png)
+
+The models, images, attack strengths and pass rule were written down before the run ([`docs/PREREG_meanlip.md`](docs/PREREG_meanlip.md)), and it was run once (`e1_v3_meanlip.json`). It replaces an earlier test on 7 models that was too small to mean much.
+
+Score any classifier in torchvision against those 24:
+
+```bash
+wavefence densenet169        # about 2 minutes on a laptop, after a 340 MB image download the first time
+```
 
 **MeanLip separates robust from fragile models on CIFAR-10** (ResNet18, eps = 8/255):
 
@@ -84,11 +94,12 @@ reports/       full write-up (dip_combined_report.pdf)
 
 ## Related
 
-[Blind-Spectral-Defense](https://github.com/srioo10/Blind-Spectral-Defense) is the companion project: instead of a learned denoiser, it picks one of four classic filters per image by matching the filter to the estimated attack spectrum.
+[Blind-Spectral-Defense](https://github.com/srioo10/Blind-Spectral-Defense) is the companion project: instead of a learned denoiser, it cleans the image with four classic filters and lets the classifier vote.
 
 ## Limits
 
-- Correlation results use 7 models, and most of them have near-zero PGD accuracy, so read MeanLip as a strong lead rather than a settled benchmark.
+- MeanLip ranks models, it doesn't prove one is safe. It was tested with weak attacks (up to 1/255), because stronger ones take every one of these models to about zero and leave nothing to rank.
+- Compare models that see the same images at the same size. A CIFAR-10 score and an ImageNet score aren't on one scale.
 - The denoiser was evaluated against attacks on the classifier alone. An attacker who also targets the denoiser is a harder test.
 - `results/` also holds an earlier line of work (PRI/VCI scores, CAAT models); the report in `reports/` separates the two.
 
@@ -96,7 +107,7 @@ Full details: [`reports/dip_combined_report.pdf`](reports/dip_combined_report.pd
 
 ## Status
 
-The research is finished and written up in `reports/`.
+The research is finished. `reports/` was written before the 24-model test, so it still has the older, weaker number.
 
 ## Licence
 

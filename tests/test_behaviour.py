@@ -78,3 +78,9 @@ def test_meanlip_retest_counts_correctly():
     net = torch.nn.Sequential(torch.nn.Flatten(), torch.nn.Linear(48, 3)); x, y = torch.rand(4, 3, 4, 4), torch.tensor([0, 1, 2, 0])
     adv = pgd(net, x, y, 0.1); loss = torch.nn.functional.cross_entropy
     assert (adv - x).abs().max() <= 0.1 + 1e-6 and loss(net(adv), y) > loss(net(x), y)
+
+
+def test_a_new_model_gets_its_place():
+    from caat.score import KNOWN, place
+    rows = __import__("json").loads(KNOWN.read_text())["rows"]; best, worst = min(r["mean_lip"] for r in rows), max(r["mean_lip"] for r in rows)
+    assert len(rows) == 24 and place(best / 2, rows)[0] == 0 and place(worst * 2, rows) == (24, max(rows, key=lambda r: r["mean_lip"]))

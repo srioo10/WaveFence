@@ -219,7 +219,7 @@ for name, r in all_results.items():
 # Note: Spearman correlation omitted — n=4 models is insufficient for reliable
 # correlation statistics. The table above shows the key finding:
 # LAT+ACL achieves similar corruption robustness to PGD-AT (70.0% vs 70.6%),
-# while MeanLip predicts adversarial robustness (validated separately, rho=-0.788).
+# while MeanLip predicts adversarial robustness (tested separately, rho=-0.93 over 24 models).
 
 
 

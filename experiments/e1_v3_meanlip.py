@@ -26,7 +26,8 @@ SCORES = {"mean_lip": -1, "mean_lip_over_margin": -1, "gradient_norm": -1, "clea
 def images(n):
     import torchvision, torchvision.transforms as T
     root = Path(DATA_DIR) / "imagenette2-320"
-    if not root.exists(): torchvision.datasets.utils.download_and_extract_archive("https://s3.amazonaws.com/fast-ai-imageclas/imagenette2-320.tgz", str(DATA_DIR))
+    if not root.with_suffix(".ok").exists():                          # a download that was cut off gets noticed and done again
+        torchvision.datasets.utils.download_and_extract_archive("https://s3.amazonaws.com/fast-ai-imageclas/imagenette2-320.tgz", str(DATA_DIR), md5="3df6f0d01a2c9592104656642f5e78a3"); root.with_suffix(".ok").touch()
     data = torchvision.datasets.ImageFolder(root / "val", T.Compose([T.Resize(256), T.CenterCrop(224), T.ToTensor()]))
     pick = torch.randperm(len(data), generator=torch.Generator().manual_seed(SEED))[:n].tolist()
     return torch.stack([data[i][0] for i in pick]), torch.tensor([CLASSES[data.targets[i]] for i in pick])
