@@ -45,15 +45,7 @@ def scan_model(model, loader, device, n_bins, max_images=200):
     )
 
     # ── Step 3: Grade ─────────────────────────────────────
-    grade_info = get_robustness_grade(gse_result["gse"], sli_result["sli"])
-    if isinstance(grade_info, dict):
-        grade       = grade_info["grade"]
-        zone        = grade_info.get("zone", "")
-        recommend   = grade_info.get("recommendation", "")
-    else:
-        grade = str(grade_info)
-        zone = ""
-        recommend = ""
+    grade = get_robustness_grade(sli_result["mean_lipschitz"])
 
     band_lip = sli_result["band_lipschitz"]
     max_band = int(sli_result["max_band"])
@@ -67,7 +59,5 @@ def scan_model(model, loader, device, n_bins, max_images=200):
         "band_lipschitz": band_lip,
         "max_band":     max_band,
         # Grade
-        "grade":        grade,
-        "zone":         zone,
-        "recommendation": recommend,
+        **grade,
     }

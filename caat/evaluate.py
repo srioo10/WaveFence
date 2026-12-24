@@ -196,11 +196,8 @@ print(f"  MeanLip: {sli_result['mean_lipschitz']:.4f}  (lower = more robust)")
 print(f"  MaxBand: {sli_result['max_band']}  (most vulnerable frequency band)")
 
 # Robustness grade from E1 finding
-grade_info = get_robustness_grade(gse_result["gse"], sli_result["mean_lipschitz"])
-if isinstance(grade_info, dict):
-    grade = f"{grade_info['grade']} ({grade_info['zone']}) — {grade_info['recommendation']}"
-else:
-    grade = str(grade_info)
+grade_info = get_robustness_grade(sli_result["mean_lipschitz"])
+grade = f"{grade_info['grade']} ({grade_info['zone']}): {grade_info['recommendation']}"
 print(f"  Grade:  {grade}")
 
 # Per-band profile

@@ -226,53 +226,17 @@ def compute_sli(model, loader, device, n_bins, epsilon=0.01,
 #  Combined Grading
 # ═══════════════════════════════════════════════════════════
 
-def get_robustness_grade(gse: float, sli: float) -> dict:
+def get_robustness_grade(mean_lip: float) -> dict:
     """
-    Assign robustness grade based on GSE and SLI.
+    Grade a CIFAR-10 ResNet18 by its MeanLip.
 
-    GSE high + SLI low → robust (spectral attention spread, no exploitable spike)
-    GSE low + SLI high → vulnerable (concentrated attention + exploitable spike)
+    The borders come from three models that were attacked with PGD at 8/255: the two adversarially trained ones
+    (0.032 and 0.036) kept about 48% accuracy, the undefended one (0.227) kept none.
     """
-    if gse > 0.85 and sli < 2.0:
-        grade, color, zone = "A", "green", "SAFE"
-        rec = "Model has diverse spectral sensitivity and no exploitable band. Safe for deployment."
-    elif gse > 0.75 and sli < 3.0:
-        grade, color, zone = "B", "green", "MODERATE"
-        rec = "Model has reasonable spectral spread. Consider adversarial training for critical applications."
-    elif gse > 0.65 or sli < 4.0:
-        grade, color, zone = "C", "yellow", "RISKY"
-        rec = "Model has concentrated spectral sensitivity. Adversarial training recommended."
-    elif gse > 0.50:
-        grade, color, zone = "D", "orange", "DANGEROUS"
-        rec = "Model has significant spectral concentration. Do not deploy without hardening."
-    else:
-        grade, color, zone = "F", "red", "CRITICAL"
-        rec = "Model is severely vulnerable. Immediate remediation required."
-
-    return {
-        "grade": grade,
-        "color": color,
-        "zone": zone,
-        "recommendation": rec,
-    }
-
-
-def format_report(gse: float, sli: float, mean_lip: float,
-                  model_name: str = "Unknown") -> str:
-    """Generate human-readable robustness report."""
-    grade = get_robustness_grade(gse, sli)
-
-    report = f"""
-========================================================
-  RobuScan v2 -- Spectral Robustness Report
-========================================================
-  Model:     {model_name}
-
-  GSE:       {gse:.4f}   (Gradient Spectral Entropy)
-  SLI:       {sli:.4f}   (Spectral Lipschitz Index)
-  Mean Lip:  {mean_lip:.4f}   (Average Lipschitz constant)
-
-  Grade:     {grade['grade']}  ({grade['zone']})
-  {grade['recommendation']}
-========================================================"""
-    return report.strip()
+    if mean_lip <= 0.04:
+        return {"grade": "A", "zone": "Hard to fool", "recommendation": "It reacts as calmly as the two adversarially trained models, which kept about 48% accuracy under attack."}
+    if mean_lip <= 0.08:
+        return {"grade": "B", "zone": "Some resistance", "recommendation": "Calmer than an undefended model, but not as calm as an adversarially trained one."}
+    if mean_lip < 0.2:
+        return {"grade": "C", "zone": "Weak", "recommendation": "Closer to the undefended model than to the trained ones. Adversarial training would help."}
+    return {"grade": "F", "zone": "Easy to fool", "recommendation": "It reacts as strongly as the undefended model, which lost every image to the attack. It needs adversarial training."}
